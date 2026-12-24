@@ -60,6 +60,13 @@ es8388, AC108 USB mics, GPU, USB camera and Wi-Fi (BCM4354) work.
   list by Radxa's names, and every Google app, which upstream has none of).
 - **Into the running mirror:** `scripts/push-super.sh system system_ext product vendor` writes
   only the MiB that changed into super over adb, checks each partition whole, then reboots.
+- **Speaker:** silent until 2026-12-24 for three reasons at once. The I2S pins were in the
+  Rock Pi's 3.0 V mode while the board runs them at 1.8 V (`audio-supply`), so the codec got
+  no clock or data; the amplifier enable (GPIO0_B3) is active low; and Radxa's audio HAL does
+  not find the codec's DAC switches, so `defaults/yupp-defaults.sh` sets the mixer on every
+  boot. The Rock Pi's headphone detect, always "plugged in" here, is off, so Android and
+  Kiosk Satellite (Speaker: automatic) play to the speaker. To check: the AC108's channels 6
+  and 7 carry the codec's output, 0-3 are the microphones.
 - **Wi-Fi firmware crashes:** Radxa's AP6212 firmware (7.45.96.76, Synaptics build) crashed
   itself every 10-40 minutes ("FIRMWARE HALTED : set BUS DOWN", always TRAP c at pc 0x14494).
   At boot it looks for a licence key in the chip's OTP; without one, its watchdog writes to
@@ -67,6 +74,12 @@ es8388, AC108 USB mics, GPU, USB camera and Wi-Fi (BCM4354) work.
   and PM made no difference. `patch-images.sh` patches the check (0x53a8 answers 0). Android 11
   answers wlan0 going down by turning Wi-Fi off, so `wifi/` still turns it back on if the
   firmware dies for another reason.
+- **Installing a boot image:** the SD card cannot be taken out without opening the mirror, so try
+  the image first. Write it to the recovery partition and run `diag/reboot-to recovery`: U-Boot
+  boots it once, and a power cycle is back on the boot partition. Once it works, write it to boot,
+  read it back, and put the old image back in recovery. The trees and images of 2026-12-24 were
+  made in `YUPP_WORK=~/yupp-work`, with `rockpi4b.dts` decompiled from the boot image's own
+  `rk-kernel.dtb` (it rebuilds the installed tree byte for byte).
 - **Bring-up without a serial console:** `scripts/kexec-try.sh` (try a kernel/tree/ramdisk from
   the running Android; a hang is undone by a power cycle), `scripts/otg-try.sh` (an image in
   recovery, booted once through U-Boot with `diag/reboot-to recovery`), `diag/init` (writes a
@@ -84,7 +97,9 @@ hand (device owner, home launcher); `patch-images.sh` puts the same into the ima
   pin follows whichever pull it is given, so nothing drives it: most likely the button's cable
   is off, which takes opening the back to check.
 
-To do: more cold-boot checks of the two-step loader; the power button's wiring.
+To do: more cold-boot checks of the two-step loader (the sound has only been checked over warm
+restarts); the power button's wiring; GPIO2_B2 (`yupp-display-b2`) reads low although its
+regulator is on, probably still on SPI2 as the 12 V pin was on i2c2, and the display works.
 
 ## First boot test (milestone 1)
 
