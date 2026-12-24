@@ -97,8 +97,8 @@ hand (device owner, home launcher); `patch-images.sh` puts the same into the ima
   pin follows whichever pull it is given, so nothing drives it: most likely the button's cable
   is off, which takes opening the back to check.
 
-To do: more cold-boot checks of the two-step loader (the sound has only been checked over warm
-restarts); the power button's wiring; GPIO2_B2 (`yupp-display-b2`) reads low although its
+To do: more cold-boot checks of the two-step loader (one power cut on 2026-12-24 came back by
+itself, with display, sound and microphones); the power button's wiring; GPIO2_B2 (`yupp-display-b2`) reads low although its
 regulator is on, probably still on SPI2 as the 12 V pin was on i2c2, and the display works.
 
 ## First boot test (milestone 1)
