@@ -74,6 +74,12 @@ es8388, AC108 USB mics, GPU, USB camera and Wi-Fi (BCM4354) work.
   and PM made no difference. `patch-images.sh` patches the check (0x53a8 answers 0). Android 11
   answers wlan0 going down by turning Wi-Fi off, so `wifi/` still turns it back on if the
   firmware dies for another reason.
+- **Installing a boot image:** the SD card cannot be taken out without opening the mirror, so try
+  the image first. Write it to the recovery partition and run `diag/reboot-to recovery`: U-Boot
+  boots it once, and a power cycle is back on the boot partition. Once it works, write it to boot,
+  read it back, and put the old image back in recovery. The trees and images of 2026-12-24 were
+  made in `YUPP_WORK=~/yupp-work`, with `rockpi4b.dts` decompiled from the boot image's own
+  `rk-kernel.dtb` (it rebuilds the installed tree byte for byte).
 - **Bring-up without a serial console:** `scripts/kexec-try.sh` (try a kernel/tree/ramdisk from
   the running Android; a hang is undone by a power cycle), `scripts/otg-try.sh` (an image in
   recovery, booted once through U-Boot with `diag/reboot-to recovery`), `diag/init` (writes a
@@ -91,7 +97,9 @@ hand (device owner, home launcher); `patch-images.sh` puts the same into the ima
   pin follows whichever pull it is given, so nothing drives it: most likely the button's cable
   is off, which takes opening the back to check.
 
-To do: more cold-boot checks of the two-step loader; the power button's wiring.
+To do: more cold-boot checks of the two-step loader (the sound has only been checked over warm
+restarts); the power button's wiring; GPIO2_B2 (`yupp-display-b2`) reads low although its
+regulator is on, probably still on SPI2 as the 12 V pin was on i2c2, and the display works.
 
 ## First boot test (milestone 1)
 
