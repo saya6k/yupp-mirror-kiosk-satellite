@@ -13,7 +13,8 @@
 #   /system/etc/init/yupp-buttons.rc
 #   /system/bin/ks-install               upstream's Kiosk Satellite installer
 #   /system/etc/init/yupp-ks.rc          runs it once Android has booted
-#   /system/etc/init/yupp-defaults.rc    first-boot settings: Bluetooth on, dark
+#   /system/etc/init/yupp-defaults.rc    first-boot settings: Bluetooth on, dark;
+#                                        the codec's mixer on every boot
 #   /system/etc/yupp-defaults.sh
 #   /system/etc/security/ca-bundle.pem   Android's cacerts in one file, for curl
 # product:

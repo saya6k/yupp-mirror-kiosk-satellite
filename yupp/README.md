@@ -60,6 +60,13 @@ es8388, AC108 USB mics, GPU, USB camera and Wi-Fi (BCM4354) work.
   list by Radxa's names, and every Google app, which upstream has none of).
 - **Into the running mirror:** `scripts/push-super.sh system system_ext product vendor` writes
   only the MiB that changed into super over adb, checks each partition whole, then reboots.
+- **Speaker:** silent until 2026-12-24 for three reasons at once. The I2S pins were in the
+  Rock Pi's 3.0 V mode while the board runs them at 1.8 V (`audio-supply`), so the codec got
+  no clock or data; the amplifier enable (GPIO0_B3) is active low; and Radxa's audio HAL does
+  not find the codec's DAC switches, so `defaults/yupp-defaults.sh` sets the mixer on every
+  boot. The Rock Pi's headphone detect, always "plugged in" here, is off, so Android and
+  Kiosk Satellite (Speaker: automatic) play to the speaker. To check: the AC108's channels 6
+  and 7 carry the codec's output, 0-3 are the microphones.
 - **Wi-Fi firmware crashes:** Radxa's AP6212 firmware (7.45.96.76, Synaptics build) crashed
   itself every 10-40 minutes ("FIRMWARE HALTED : set BUS DOWN", always TRAP c at pc 0x14494).
   At boot it looks for a licence key in the chip's OTP; without one, its watchdog writes to

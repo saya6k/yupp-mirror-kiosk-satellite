@@ -26,12 +26,12 @@
 	model = "YUPP BM-S-21E1 (SMDT AIoT-3399X)";
 	compatible = "smdt,aiot-3399x", "rockchip,rockpi", "rockchip,rk3399";
 
-	/* GPIO0_B3: the speaker amplifier (vendor SPK_CLT, Armbian spk_amp). */
+	/* GPIO0_B3: the speaker amplifier (vendor SPK_CLT, Armbian spk_amp).
+	 * Active low: high mutes the speaker while the codec still plays. */
 	regulator-spk-amp {
 		compatible = "regulator-fixed";
 		regulator-name = "spk_amp_en";
-		gpio = <&{/pinctrl/gpio0@ff720000} 11 0>;
-		enable-active-high;
+		gpio = <&{/pinctrl/gpio0@ff720000} 11 1>;
 		regulator-always-on;
 		regulator-boot-on;
 	};
@@ -40,6 +40,8 @@
 	regulator-vcc5v0-usb-drv1 {
 		compatible = "regulator-fixed";
 		regulator-name = "vcc5v0_usb_drv1";
+		pinctrl-names = "default";
+		pinctrl-0 = <&yupp_usb_drv1_pin>;
 		gpio = <&{/pinctrl/gpio2@ff780000} 0 0>;
 		enable-active-high;
 		regulator-always-on;
@@ -114,6 +116,8 @@
 	vcc12v0_lcd: regulator-vcc12v0-lcd {
 		compatible = "regulator-fixed";
 		regulator-name = "vcc12v0_lcd";
+		pinctrl-names = "default";
+		pinctrl-0 = <&yupp_vcc12v0_lcd_pin>;
 		gpio = <&{/pinctrl/gpio2@ff780000} 1 0>;
 		enable-active-high;
 		regulator-always-on;
@@ -189,6 +193,18 @@
 /* ES8388 in place of the Rock Pi's ES8316, with the same MCLK. */
 /delete-node/ &{/es8316-sound};
 /delete-node/ &{/i2c@ff110000/es8316@11};
+
+/* The I2S and codec pins run at 1.8 V here (vendor audio-supply), not the
+ * Rock Pi's 3.0 V: in 3.0 V mode no clock or data leaves the SoC. */
+&{/syscon@ff770000/io-domains} {
+	audio-supply = <&{/i2c@ff3c0000/pmic@1b/regulators/LDO_REG7}>;
+};
+
+/* No headphone jack; the Rock Pi's detect pin reads as plugged in, which
+ * makes Android play to headphones instead of the speaker. */
+&{/rk-headset} {
+	status = "disabled";
+};
 
 &{/i2c@ff110000} {
 	yupp_es8388: es8388@10 {
@@ -340,6 +356,20 @@
  */
 &{/i2c@ff120000} {
 	status = "disabled";
+};
+
+/* The pins were still on i2c2 with the regulators enabled (GPIO2A_IOMUX
+ * 0x800a), so both rails stayed off: ask for GPIO explicitly. */
+&{/pinctrl} {
+	yupp-power {
+		yupp_usb_drv1_pin: yupp-usb-drv1-pin {
+			rockchip,pins = <2 0 0 &{/pinctrl/pcfg-pull-none}>;
+		};
+
+		yupp_vcc12v0_lcd_pin: yupp-vcc12v0-lcd-pin {
+			rockchip,pins = <2 1 0 &{/pinctrl/pcfg-pull-none}>;
+		};
+	};
 };
 
 &{/i2c@ff3d0000/camera0-module@10} {
